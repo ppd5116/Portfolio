@@ -1,0 +1,18 @@
+---
+import { links } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="foot" id="contact">
+  <div class="wrap foot-in">
+    <div>
+      <h2>Let's talk</h2>
+      <p>I'm always glad to hear about research, collaborations and opportunities in robotics, reinforcement learning and neuromorphic computing.</p>
+    </div>
+    <ul class="foot-links">
+      {links.map((l) => (
+        <li><span>{l.label}</span><a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.text}</a></li>
+      ))}
+    </ul>
+  </div>
+  <p class="wrap copy">© {year} Pallavi Das</p>
+</footer>

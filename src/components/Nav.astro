@@ -1,0 +1,20 @@
+---
+const { current } = Astro.props;
+const items = [
+  ['home', 'index.html', 'Home'],
+  ['research', 'research.html', 'Research'],
+  ['projects', 'projects.html', 'Projects'],
+  ['experience', 'experience.html', 'Experience'],
+];
+---
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html" aria-label="Home"><span>PD</span> Pallavi Das</a>
+    <nav>
+      {items.map(([id, href, label]) => (
+        <a href={href} class={id === current ? 'on' : undefined} aria-current={id === current ? 'page' : undefined}>{label}</a>
+      ))}
+      <a class="nav-cta" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>

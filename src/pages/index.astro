@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Art from '../components/Art.astro';
+import { profile, stats, news, research } from '../data/site';
+const featured = research.slice(0, 2);
+---
+<Base
+  title="Pallavi Das | Ph.D. researcher in robotics and neuromorphic computing"
+  description="Pallavi Das, Ph.D. student at Drexel University. Spiking neural networks for path planning, reinforcement learning and robot navigation."
+>
+  <Hero />
+
+  <section class="stats">
+    <div class="wrap stats-in">
+      {stats.map((s) => (
+        <div class="stat reveal"><b>{s.big}</b><span>{s.small}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap about">
+      <img class="photo reveal" src={profile.photo} alt="Pallavi Das" width="300" height="400" />
+      <div class="reveal">
+        <p class="kicker">About me</p>
+        <h2>{profile.title}</h2>
+        <p class="muted">{profile.lab}</p>
+        {profile.bio.map((p) => <p>{p}</p>)}
+        <ul class="chips">{profile.interests.map((i) => <li>{i}</li>)}</ul>
+        <p class="aside">{profile.beyond}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><p class="kicker">Research</p><h2>What I'm working on</h2></div>
+        <a class="more" href="research.html">All research →</a>
+      </div>
+      <div class="feature-grid">
+        {featured.map((r) => (
+          <a class="feature reveal" href="research.html">
+            <Art kind={r.art} />
+            <p class="tag">{r.tag}</p>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap narrow">
+      <p class="kicker reveal">News</p>
+      <h2 class="reveal">Recent milestones</h2>
+      <ol class="timeline">
+        {news.map((n) => (
+          <li class="reveal"><span class="when">{n.date}</span><p>{n.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

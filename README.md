@@ -1,70 +1,24 @@
-# Getting Started with Create React App
+# Pallavi Das: portfolio (Astro)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+All the text is in `src/data/site.ts`. Pages are in `src/pages/` (Home, Research,
+Projects, Experience), shared parts in `src/components/`,
+and the styles in `src/styles/global.css`. The animated hero is `src/components/Hero.astro`.
 
-## Available Scripts
+## Run it locally
+    npm install
+    npm run dev      # http://localhost:4321
+    npm run build    # static site in dist/
 
-In the project directory, you can run:
+## Deploy on Vercel
+`vercel.json` tells Vercel this is an Astro site (build `npm run build`,
+output `dist`), so the existing pallavidas-portfolio project needs no
+settings change. Astro needs Node 22.23 or newer; `package.json` asks for it.
 
-### `npm start`
+To publish, replace everything in the Portfolio repo with these files
+(the old React files, `build/`, `Dockerfile`, `app.yaml` and the rest can go)
+and push to the main branch. Vercel rebuilds the live site from that push.
+Pushing to a new branch first gives you a Vercel preview link to check.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Notes
+- ORBIT is left off on purpose until IJCNN 2027 reviews are back.
+- The old contact form (EmailJS) is replaced by plain email and profile links.

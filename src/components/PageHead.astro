@@ -1,0 +1,10 @@
+---
+const { kicker, title, text } = Astro.props;
+---
+<section class="pagehead">
+  <div class="wrap">
+    <p class="kicker">{kicker}</p>
+    <h1>{title}</h1>
+    {text && <p class="lede">{text}</p>}
+  </div>
+</section>

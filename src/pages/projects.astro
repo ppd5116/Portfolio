@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { projects, earlierProjects } from '../data/site';
+const cats = ['All', ...new Set(projects.map((p) => p.cat))];
+---
+<Base current="projects" title="Projects | Pallavi Das" description="Projects by Pallavi Das in reinforcement learning, machine learning, neuromorphic computing and systems.">
+  <PageHead kicker="Projects" title="Things I've built" text="From racing agents trained with reinforcement learning to a hackathon-winning app, a few projects outside my main research." />
+  <section class="band">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter projects">
+        {cats.map((c, i) => <button type="button" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+      </div>
+      <div class="proj-grid">
+        {projects.map((p) => (
+          <article class="proj reveal" data-cat={p.cat}>
+            <div class="proj-top"><span class="tag">{p.cat}</span><span class="when">{p.date}</span></div>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+            <p class="tech">{p.tech}</p>
+            {p.links && <p class="proj-links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.text} →</a>)}</p>}
+          </article>
+        ))}
+      </div>
+      <details class="earlier reveal">
+        <summary>Earlier projects</summary>
+        <ul>{earlierProjects.map((p) => <li>{p}</li>)}</ul>
+      </details>
+    </div>
+  </section>
+  <script is:inline>
+    {
+      const btns = document.querySelectorAll('.filters button');
+      const cards = document.querySelectorAll('.proj');
+      btns.forEach((b) => b.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const c = b.dataset.cat;
+        cards.forEach((card) => { card.hidden = !(c === 'All' || card.dataset.cat === c); });
+      }));
+    }
+  </script>
+</Base>

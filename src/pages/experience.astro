@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { experience, education, skills, awards } from '../data/site';
+---
+<Base current="experience" title="Experience | Pallavi Das" description="Experience, education, skills and awards of Pallavi Das.">
+  <PageHead kicker="Experience" title="Research, teaching and industry" text="Six years across research labs, classrooms and industry, from HPC and DevOps to LLM pipelines and robot planning." />
+  <section class="band">
+    <div class="wrap two-col">
+      <div>
+        <h2 class="reveal">Where I've worked</h2>
+        <ol class="xp">
+          {experience.map((e) => (
+            <li class="reveal">
+              <span class="when">{e.dates}</span>
+              <h3>{e.role}</h3>
+              <p class="org">{e.org} · {e.place}</p>
+              <ul>{e.points.map((pt) => <li>{pt}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <aside>
+        <div class="panel reveal">
+          <h2>Education</h2>
+          {education.map((ed) => (
+            <div class="edu"><b>{ed.school}</b><span>{ed.degree}</span><span class="when">{ed.dates}</span></div>
+          ))}
+        </div>
+        <div class="panel reveal">
+          <h2>Honors and awards</h2>
+          <ul class="awards">
+            {awards.map((a) => <li><span class="when">{a.year}</span>{a.text}</li>)}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap">
+      <h2 class="reveal">Skills</h2>
+      <div class="skill-grid">
+        {skills.map((s) => (
+          <div class="skill reveal"><h3>{s.area}</h3><ul>{s.items.split(', ').map((i) => <li>{i}</li>)}</ul></div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

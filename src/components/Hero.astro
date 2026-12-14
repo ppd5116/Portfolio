@@ -1,0 +1,200 @@
+---
+import { profile } from '../data/site';
+---
+<section class="hero">
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <p class="kicker">Ph.D. researcher · Drexel University</p>
+    <h1>Pallavi Das</h1>
+    <p class="hero-tag">{profile.tagline}</p>
+    <div class="btns">
+      <a class="btn" href="research.html">See my research</a>
+      <a class="btn ghost" href="#contact">Get in touch</a>
+    </div>
+  </div>
+  <p class="hero-note wrap">Live in the background: a wave of spikes spreads through a graph and traces back the shortest path, the core idea behind my research.</p>
+</section>
+
+<script is:inline>
+{
+  const cv = document.getElementById('wave');
+  const ctx = cv.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = 260;          // wavefront speed, px per second
+  let W = 0, H = 0, dpr = 1, nodes = [], adj = [], edges = [];
+  let run = null, raf = 0, visible = true;
+
+  function build() {
+    const r = cv.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(40, Math.min(130, Math.round((W * H) / 9000)));
+    const minD = Math.sqrt((W * H) / n) * 0.55;
+    nodes = [];
+    let tries = 0;
+    while (nodes.length < n && tries < n * 60) {
+      tries++;
+      const p = { x: 14 + Math.random() * (W - 28), y: 14 + Math.random() * (H - 28) };
+      if (nodes.every((q) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 > minD * minD)) nodes.push(p);
+    }
+    adj = nodes.map(() => []);
+    edges = [];
+    const seen = new Set();
+    nodes.forEach((p, i) => {
+      const near = nodes
+        .map((q, j) => ({ j, d: Math.hypot(q.x - p.x, q.y - p.y) }))
+        .filter((o) => o.j !== i)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 3);
+      near.forEach(({ j, d }) => {
+        const k = i < j ? i + '-' + j : j + '-' + i;
+        if (seen.has(k)) return;
+        seen.add(k);
+        edges.push({ a: i, b: j, d });
+        adj[i].push({ j, d });
+        adj[j].push({ j: i, d });
+      });
+    });
+  }
+
+  function dijkstra(s) {
+    const dist = nodes.map(() => Infinity), prev = nodes.map(() => -1), done = nodes.map(() => false);
+    dist[s] = 0;
+    for (let k = 0; k < nodes.length; k++) {
+      let u = -1;
+      for (let i = 0; i < nodes.length; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i;
+      if (u < 0 || dist[u] === Infinity) break;
+      done[u] = true;
+      adj[u].forEach(({ j, d }) => { if (dist[u] + d < dist[j]) { dist[j] = dist[u] + d; prev[j] = u; } });
+    }
+    return { dist, prev };
+  }
+
+  function newRun() {
+    const left = nodes.map((p, i) => i).filter((i) => nodes[i].x < W * 0.3);
+    const right = nodes.map((p, i) => i).filter((i) => nodes[i].x > W * 0.7);
+    const s = left[Math.floor(Math.random() * left.length)] ?? 0;
+    const { dist, prev } = dijkstra(s);
+    const goals = right.filter((i) => dist[i] < Infinity);
+    const t = goals.length ? goals[Math.floor(Math.random() * goals.length)] : nodes.length - 1;
+    const path = [];
+    for (let v = t; v >= 0; v = prev[v]) path.push(v);
+    run = { s, t, dist, path: path.reverse(), t0: performance.now() };
+  }
+
+  function draw(now) {
+    const r = run;
+    const el = still ? 1e9 : (now - r.t0) / 1000;
+    const front = el * SPEED;
+    const reach = r.dist[r.t];
+    const tBack = Math.max(0, el - reach / SPEED);     // seconds since goal fired
+    const backFrac = Math.min(1, tBack / 1.4);
+    const hold = still ? 0 : Math.max(0, tBack - 4.2);
+    const fade = Math.max(0, 1 - hold / 0.8);
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(15, 30, 61, 0.08)';
+    ctx.beginPath();
+    edges.forEach((e) => { ctx.moveTo(nodes[e.a].x, nodes[e.a].y); ctx.lineTo(nodes[e.b].x, nodes[e.b].y); });
+    ctx.stroke();
+
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    edges.forEach((e) => {
+      [[e.a, e.b], [e.b, e.a]].forEach(([u, v]) => {
+        const got = Math.min(front, reach) - r.dist[u];
+        if (got <= 0) return;
+        const f = Math.min(1, got / e.d);
+        const p = nodes[u], q = nodes[v];
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f);
+      });
+    });
+    ctx.stroke();
+
+    nodes.forEach((p, i) => {
+      const since = (Math.min(front, reach) - r.dist[i]) / SPEED;
+      let rad = 2, col = 'rgba(15, 30, 61, 0.18)';
+      if (since >= 0) {
+        col = 'rgba(37, 99, 235, 0.85)';
+        rad = 2.6;
+        if (!still && since < 0.5) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(37, 99, 235, ${0.6 * (1 - since / 0.5)})`;
+          ctx.lineWidth = 1.5;
+          ctx.arc(p.x, p.y, 4 + since * 26, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      ctx.fillStyle = col;
+      ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (backFrac > 0) {
+      const P = r.path, segs = P.length - 1, upto = backFrac * segs;
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(37, 99, 235, 0.35)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      // trace from the goal back toward the start, like spike backtracking
+      const m = Math.floor(upto), part = upto - m;
+      for (let k = segs; k > segs - m; k--) {
+        ctx.moveTo(nodes[P[k]].x, nodes[P[k]].y);
+        ctx.lineTo(nodes[P[k - 1]].x, nodes[P[k - 1]].y);
+      }
+      const k = segs - m;
+      if (k > 0 && part > 0) {
+        const a = nodes[P[k]], b = nodes[P[k - 1]];
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    [r.s, r.t].forEach((i, k) => {
+      const p = nodes[i];
+      ctx.beginPath();
+      ctx.fillStyle = k === 0 ? '#2563eb' : '#0f1e3d';
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    return hold > 0.8;
+  }
+
+  function loop(now) {
+    if (!visible) { raf = 0; return; }
+    if (draw(now)) newRun();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    build();
+    newRun();
+    if (still) { draw(performance.now()); return; }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 200); });
+  if ('IntersectionObserver' in window) {
+    const watch = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !still && !raf) raf = requestAnimationFrame(loop);
+    });
+    watch.observe(cv);
+  }
+  start();
+}
+</script>
